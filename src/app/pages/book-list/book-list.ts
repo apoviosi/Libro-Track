@@ -2,6 +2,7 @@
  * Name: Aquino, Edrel P.
  * Date: November 18, 2026
  * Assignment: CSAPPD1 Final Project - LibroTrack
+ * Updated by: Deelan Glear R. David (2026-11-28)
  */
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -12,6 +13,7 @@ import { BookCardComponent } from '../../components/book-card/book-card';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog';
 import { Book, BookStatus } from '../../models/book.model';
 import { BookService, DeleteBookResponse } from '../../services/book.service';
+import { getEffectiveStatus } from '../../utils/book-status';
 import {
   BOOK_SORT_OPTIONS,
   BookSortOption,
@@ -60,15 +62,20 @@ export class BookList {
     return isBookStatus(status) ? status : 'all';
   });
 
-  protected readonly statusCounts = computed(() => {
+  protected readonly statusCounts = computed<Record<StatusFilter, number>>(() => {
     const list = this.books();
-
-    return {
+    const counts: Record<StatusFilter, number> = {
       all: list.length,
-      available: list.filter((book: Book) => book.status === 'available').length,
-      borrowed: list.filter((book: Book) => book.status === 'borrowed').length,
-      overdue: list.filter((book: Book) => book.status === 'overdue').length,
+      available: 0,
+      borrowed: 0,
+      overdue: 0,
     };
+
+    for (const book of list) {
+      counts[getEffectiveStatus(book)] += 1;
+    }
+
+    return counts;
   });
 
   protected readonly hasAnyBooks = computed(() => this.books().length > 0);
@@ -77,7 +84,7 @@ export class BookList {
     const query = this.searchQuery().trim().toLowerCase();
     const status = this.activeStatus();
     const matching = this.books().filter((book: Book) => {
-      if (status !== 'all' && book.status !== status) {
+      if (status !== 'all' && getEffectiveStatus(book) !== status) {
         return false;
       }
 
