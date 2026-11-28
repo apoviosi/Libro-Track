@@ -2,12 +2,17 @@
  * Name: Aquino, Edrel P.
  * Date: November 25, 2026
  * Title: Reusable book card component tests
+ * Updated by: Deelan Glear R. David (2026-11-28)
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 import { Book } from '../../models/book.model';
+import { dateInputFromToday } from '../../utils/due-date';
 import { BookCardComponent } from './book-card';
+
+const NOW = new Date(2026, 10, 28, 12, 0, 0);
 
 const borrowedBook: Book = {
   _id: 'book-1',
@@ -16,7 +21,7 @@ const borrowedBook: Book = {
   isbn: '9780132350884',
   status: 'borrowed',
   borrower: 'Jane Doe',
-  dueDate: '2026-12-01T00:00:00',
+  dueDate: dateInputFromToday(3),
 };
 
 const availableBook: Book = {
@@ -42,6 +47,8 @@ describe('BookCardComponent', () => {
   };
 
   beforeEach(async () => {
+    vi.setSystemTime(NOW);
+
     await TestBed.configureTestingModule({
       imports: [BookCardComponent],
       providers: [provideRouter([])],
@@ -49,6 +56,10 @@ describe('BookCardComponent', () => {
 
     fixture = TestBed.createComponent(BookCardComponent);
     component = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('renders the book details and a labelled status badge', () => {
@@ -61,13 +72,47 @@ describe('BookCardComponent', () => {
     expect(badge?.classList.contains('status-borrowed')).toBe(true);
   });
 
+  it('does not mark a book due today as overdue', () => {
+    const element = render({ ...borrowedBook, dueDate: dateInputFromToday(0) });
+    const badge = element.querySelector('.status-badge');
+
+    expect(badge?.textContent?.trim()).toBe('Borrowed');
+    expect(badge?.classList.contains('status-borrowed')).toBe(true);
+    expect(badge?.classList.contains('status-overdue')).toBe(false);
+    expect(element.querySelector('.overdue-note')).toBeNull();
+    expect(element.querySelector('.due-overdue')).toBeNull();
+  });
+
+  it('renders a borrowed book past its due date as overdue with the exact day count', () => {
+    const element = render({ ...borrowedBook, dueDate: dateInputFromToday(-4) });
+    const badge = element.querySelector('.status-badge');
+    const note = element.querySelector('.overdue-note');
+
+    expect(badge?.textContent?.trim()).toBe('Overdue');
+    expect(badge?.classList.contains('status-overdue')).toBe(true);
+    expect(badge?.classList.contains('status-borrowed')).toBe(false);
+    expect(note?.textContent?.trim()).toBe('4 days overdue');
+    expect(element.querySelector('.due-overdue')).not.toBeNull();
+  });
+
+  it('renders an explicitly overdue book without a past due date without inventing a day count', () => {
+    const element = render({ ...borrowedBook, status: 'overdue', dueDate: null });
+    const badge = element.querySelector('.status-badge');
+    const note = element.querySelector('.overdue-note');
+
+    expect(badge?.textContent?.trim()).toBe('Overdue');
+    expect(badge?.classList.contains('status-overdue')).toBe(true);
+    expect(note?.textContent?.trim()).toBe('Overdue');
+    expect(note?.textContent).not.toContain('1 day overdue');
+  });
+
   it('drives the badge accent with style and class bindings per status', () => {
     const borrowedBadge = render(borrowedBook).querySelector<HTMLElement>('.status-badge');
 
     expect(borrowedBadge?.style.color).toContain('var(--ctp-peach)');
     expect(borrowedBadge?.style.borderColor).toContain('var(--ctp-peach)');
 
-    fixture.componentRef.setInput('book', { ...borrowedBook, status: 'overdue' });
+    fixture.componentRef.setInput('book', { ...borrowedBook, status: 'overdue', dueDate: null });
     fixture.detectChanges();
 
     const overdueBadge = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
