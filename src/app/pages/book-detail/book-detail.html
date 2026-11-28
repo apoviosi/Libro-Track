@@ -1,7 +1,8 @@
 <!--
-  Name: Deelan Glear R. David
-  Date: 2026-11-26
-  Title: Book detail page
+  Name: Aquino, Edrel P.
+  Date: November 18, 2026
+  Assignment: CSAPPD1 Final Project - LibroTrack
+  Updated by: Deelan Glear R. David (2026-11-28)
 -->
 <section class="detail-page">
   <header class="detail-header">
@@ -101,7 +102,7 @@
           </dl>
 
           <div class="detail-actions">
-            @if (book.status === 'available') {
+            @if (status === 'available') {
               <a
                 class="btn btn-primary"
                 [routerLink]="['/lend']"

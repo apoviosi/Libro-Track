@@ -1,7 +1,8 @@
-/**
- * Name: Deelan Glear R. David
- * Date: 2026-11-26
- * Title: Due date utilities
+/*
+ * Name: Aquino, Edrel P.
+ * Date: November 18, 2026
+ * Assignment: CSAPPD1 Final Project - LibroTrack
+ * Updated by: Deelan Glear R. David (2026-11-28)
  */
 
 const MILLISECONDS_PER_DAY = 86_400_000;

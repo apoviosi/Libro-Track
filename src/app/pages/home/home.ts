@@ -1,13 +1,8 @@
-/**
- * Name: Deelan Glear R. David
- * Date: 2026-11-19
- * Title: Reactive dashboard summary counts
- */
-
 /*
  * Name: Aquino, Edrel P.
  * Date: November 18, 2026
  * Assignment: CSAPPD1 Final Project - LibroTrack
+ * Updated by: Deelan Glear R. David (2026-11-28)
  */
 
 import { DatePipe } from '@angular/common';
@@ -53,7 +48,7 @@ export class Home {
       const status = getEffectiveStatus(book, now);
 
       if (status === 'overdue') {
-        overdue.push({ book, days: Math.max(1, getDaysOverdue(book.dueDate, now)) });
+        overdue.push({ book, days: getDaysOverdue(book.dueDate, now) });
       } else if (status === 'borrowed') {
         const days = daysUntilDue(book.dueDate);
 

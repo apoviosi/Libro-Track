@@ -2,9 +2,11 @@
  * Name: Aquino, Edrel P.
  * Date: November 26, 2026
  * Title: Catalog sort helpers
+ * Updated by: Deelan Glear R. David (2026-11-28)
  */
 
 import { Book, BookStatus } from '../models/book.model';
+import { getEffectiveStatus } from './book-status';
 
 export type BookSortOption =
   'recent' | 'title-asc' | 'title-desc' | 'author-asc' | 'status' | 'due-date';
@@ -66,7 +68,8 @@ export const sortBooks = (books: readonly Book[], option: BookSortOption): Book[
     case 'status':
       return sorted.sort(
         (a: Book, b: Book) =>
-          STATUS_SORT_ORDER[a.status] - STATUS_SORT_ORDER[b.status] || compareTitles(a, b),
+          STATUS_SORT_ORDER[getEffectiveStatus(a)] - STATUS_SORT_ORDER[getEffectiveStatus(b)] ||
+          compareTitles(a, b),
       );
     case 'due-date':
       return sorted.sort(

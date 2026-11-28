@@ -1,7 +1,8 @@
-/**
- * Name: Deelan Glear R. David
- * Date: 2026-11-26
- * Title: Book detail page
+/*
+ * Name: Aquino, Edrel P.
+ * Date: November 18, 2026
+ * Assignment: CSAPPD1 Final Project - LibroTrack
+ * Updated by: Deelan Glear R. David (2026-11-28)
  */
 
 import { DatePipe } from '@angular/common';
@@ -67,9 +68,9 @@ export class BookDetail {
   }
 
   protected overdueLabel(book: Book): string {
-    const days = Math.max(1, getDaysOverdue(book.dueDate));
+    const days = getDaysOverdue(book.dueDate);
 
-    return `${days} ${days === 1 ? 'day' : 'days'} overdue`;
+    return days > 0 ? `${days} ${days === 1 ? 'day' : 'days'} overdue` : 'Overdue';
   }
 
   protected openDeleteDialog(): void {
