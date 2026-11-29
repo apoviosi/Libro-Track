@@ -2,13 +2,14 @@
  * Name: Aquino, Edrel P.
  * Date: November 25, 2026
  * Assignment: CSAPPD1 Final Project - LibroTrack
+ * Updated by: Deelan Glear R. David (2026-11-28)
  */
 
 import { DatePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Book, BookStatus } from '../../models/book.model';
-import { daysOverdue } from '../../utils/due-date';
+import { getDaysOverdue, getEffectiveStatus } from '../../utils/book-status';
 
 const STATUS_LABELS: Record<BookStatus, string> = {
   available: 'Available',
@@ -40,15 +41,16 @@ export class BookCardComponent {
   readonly returnRequested = output<Book>();
   readonly deleteRequested = output<Book>();
 
-  protected readonly statusLabel = computed(() => STATUS_LABELS[this.book().status]);
-  protected readonly statusAccent = computed(() => STATUS_ACCENTS[this.book().status]);
+  protected readonly effectiveStatus = computed<BookStatus>(() => getEffectiveStatus(this.book()));
+  protected readonly statusLabel = computed(() => STATUS_LABELS[this.effectiveStatus()]);
+  protected readonly statusAccent = computed(() => STATUS_ACCENTS[this.effectiveStatus()]);
   protected readonly statusTint = computed(
     () => `color-mix(in srgb, ${this.statusAccent()} 14%, transparent)`,
   );
   protected readonly overdueLabel = computed(() => {
-    const days = daysOverdue(this.book().dueDate) ?? 1;
+    const days = getDaysOverdue(this.book().dueDate);
 
-    return `${days} ${days === 1 ? 'day' : 'days'} overdue`;
+    return days > 0 ? `${days} ${days === 1 ? 'day' : 'days'} overdue` : 'Overdue';
   });
 
   protected onReturn(): void {

@@ -2,14 +2,16 @@
   Name: Aquino, Edrel P.
   Date: November 25, 2026
   Assignment: CSAPPD1 Final Project - LibroTrack
+  Updated by: Deelan Glear R. David (2026-11-28)
 -->
+@let status = effectiveStatus();
 <article class="book-card" [class.book-card-busy]="busy()">
   <div class="book-card-head">
     <span
       class="status-badge"
-      [class.status-available]="book().status === 'available'"
-      [class.status-borrowed]="book().status === 'borrowed'"
-      [class.status-overdue]="book().status === 'overdue'"
+      [class.status-available]="status === 'available'"
+      [class.status-borrowed]="status === 'borrowed'"
+      [class.status-overdue]="status === 'overdue'"
       [style.color]="statusAccent()"
       [style.border-color]="statusAccent()"
       [style.background-color]="statusTint()"
@@ -23,14 +25,14 @@
   <p class="book-isbn">ISBN {{ book().isbn }}</p>
 
   <div class="loan-meta">
-    @if (book().status !== 'available') {
+    @if (status !== 'available') {
       <p><span class="meta-label">Borrower</span>{{ book().borrower }}</p>
       <p>
         <span class="meta-label">Due</span>
-        <span [class.due-overdue]="book().status === 'overdue'">{{
+        <span [class.due-overdue]="status === 'overdue'">{{
           book().dueDate | date: 'MMM d, y'
         }}</span>
-        @if (book().status === 'overdue') {
+        @if (status === 'overdue') {
           <span class="overdue-note">{{ overdueLabel() }}</span>
         }
       </p>
@@ -41,7 +43,7 @@
   </div>
 
   <div class="book-footer">
-    @if (book().status === 'available') {
+    @if (status === 'available') {
       <a
         class="btn btn-primary btn-action"
         [routerLink]="['/lend']"

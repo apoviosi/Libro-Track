@@ -2,10 +2,15 @@
  * Name: Aquino, Edrel P.
  * Date: November 26, 2026
  * Title: Catalog sort helper tests
+ * Updated by: Deelan Glear R. David (2026-11-28)
  */
 
+import { vi } from 'vitest';
 import { Book } from '../models/book.model';
+import { dateInputFromToday } from './due-date';
 import { parseBookSortOption, sortBooks } from './book-sort';
+
+const NOW = new Date(2026, 10, 28, 12, 0, 0);
 
 const makeBook = (overrides: Partial<Book> & Pick<Book, 'title'>): Book => ({
   author: 'Anonymous',
@@ -42,6 +47,14 @@ const titles = (books: readonly Book[]): string[] => books.map((book) => book.ti
 describe('sortBooks', () => {
   const books = [gamma, alpha, beta];
 
+  beforeEach(() => {
+    vi.setSystemTime(NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('sorts by most recently added by default', () => {
     expect(titles(sortBooks(books, 'recent'))).toEqual(['Beta', 'Gamma', 'Alpha']);
   });
@@ -57,6 +70,24 @@ describe('sortBooks', () => {
 
   it('sorts by status priority', () => {
     expect(titles(sortBooks(books, 'status'))).toEqual(['Beta', 'Gamma', 'Alpha']);
+  });
+
+  it('sorts past-due borrowed books as overdue and leaves due-today books borrowed', () => {
+    const catalog = [
+      makeBook({ title: 'Available', status: 'available', dueDate: null }),
+      makeBook({ title: 'Due today', status: 'borrowed', dueDate: dateInputFromToday(0) }),
+      makeBook({ title: 'Future', status: 'borrowed', dueDate: dateInputFromToday(5) }),
+      makeBook({ title: 'Stale', status: 'borrowed', dueDate: dateInputFromToday(-3) }),
+      makeBook({ title: 'Explicit', status: 'overdue', dueDate: null }),
+    ];
+
+    expect(titles(sortBooks(catalog, 'status'))).toEqual([
+      'Explicit',
+      'Stale',
+      'Due today',
+      'Future',
+      'Available',
+    ]);
   });
 
   it('sorts by soonest due date and keeps loans without a due date last', () => {

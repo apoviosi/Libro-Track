@@ -2,6 +2,7 @@
  * Name: Aquino, Edrel P.
  * Date: November 18, 2026
  * Assignment: CSAPPD1 Final Project - LibroTrack
+ * Updated by: Deelan Glear R. David (2026-11-28)
  */
 
 import { DatePipe } from '@angular/common';
@@ -19,9 +20,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog';
-import { Book } from '../../models/book.model';
+import { Book, BookStatus } from '../../models/book.model';
 import { BookService, DeleteBookResponse } from '../../services/book.service';
-import { daysOverdue } from '../../utils/due-date';
+import { getDaysOverdue, getEffectiveStatus } from '../../utils/book-status';
 
 @Component({
   selector: 'app-book-detail',
@@ -62,10 +63,14 @@ export class BookDetail {
     });
   }
 
-  protected overdueLabel(book: Book): string {
-    const days = daysOverdue(book.dueDate) ?? 1;
+  protected effectiveStatus(book: Book): BookStatus {
+    return getEffectiveStatus(book);
+  }
 
-    return `${days} ${days === 1 ? 'day' : 'days'} overdue`;
+  protected overdueLabel(book: Book): string {
+    const days = getDaysOverdue(book.dueDate);
+
+    return days > 0 ? `${days} ${days === 1 ? 'day' : 'days'} overdue` : 'Overdue';
   }
 
   protected openDeleteDialog(): void {
